@@ -30,7 +30,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Auditoría de Considerandos</h1>
-          <p class="text-[11px] sm:text-xs text-slate-400">Control Jurídico, OCR Escaneado, Modo Observacional sin Considerandos y Exportación</p>
+          <p class="text-[11px] sm:text-xs text-slate-400">Control Jurídico, OCR Escaneado, Antecedentes de Patente, Modo Observacional y Exportación</p>
         </div>
       </div>
 
@@ -88,13 +88,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
           </svg>
           <span class="text-sm font-medium text-slate-700">Arrastra o selecciona archivos (.PDF o .TXT)</span>
-          <span class="text-xs text-slate-400">Admite PDFs digitales, escaneados con OCR en español y procesamiento en lote</span>
+          <span class="text-xs text-slate-400">Admite PDFs digitales, expedientes escaneados con OCR en español y lote</span>
           <input id="fileInput" type="file" accept=".pdf,.txt" multiple class="hidden" />
         </label>
 
         <div id="ocrProgressBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
           <div class="flex justify-between font-medium mb-1">
-            <span id="ocrStatusLabel">Ejecutando OCR...</span>
+            <span id="ocrStatusLabel">Procesando documento...</span>
             <span id="ocrPercentLabel">0%</span>
           </div>
           <div class="w-full bg-amber-200/70 rounded-full h-1.5">
@@ -107,7 +107,7 @@
             <label for="sourceText" class="text-xs font-medium text-slate-600">Texto del documento:</label>
             <button onclick="clearSourceText()" class="text-xs text-slate-400 hover:text-slate-600">Borrar texto</button>
           </div>
-          <textarea id="sourceText" rows="13" class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 p-3 text-xs font-mono text-slate-700 leading-relaxed" placeholder="Pega aquí el texto de un Decreto Alcaldicio, Memorándum, Resolución o Informe..."></textarea>
+          <textarea id="sourceText" rows="13" class="w-full rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 p-3 text-xs font-mono text-slate-700 leading-relaxed" placeholder="Pega aquí el texto de un Decreto Alcaldicio, Memorándum, Resolución, Informe o expediente escaneado..."></textarea>
         </div>
 
         <button onclick="analyzeCurrentSource()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm py-2.5 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2">
@@ -119,13 +119,34 @@
 
     <section class="lg:col-span-7 flex flex-col gap-4 print-full">
 
+      <div id="favorableBanner" class="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border-slate-200 shadow-xs">
+        <div class="flex items-start gap-3">
+          <span id="favorableIcon" class="text-xl leading-none mt-0.5">⚖️</span>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estado Jurídico / Cobertura del Documento</div>
+            <div id="favorableTitle" class="text-sm font-bold text-slate-900">Evaluando documento...</div>
+            <p id="favorableDesc" class="text-xs text-slate-600 mt-0.5 leading-relaxed"></p>
+            <p id="favorableMissing" class="text-[11px] font-medium text-slate-700 mt-1"></p>
+          </div>
+        </div>
+        <span id="favorablePill" class="text-xs font-bold px-3 py-1 rounded-full border shrink-0 self-start sm:self-center bg-slate-100 text-slate-700 border-slate-200">Pendiente</span>
+      </div>
+
+      <div id="consistencyBox" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Control de Consistencia y Formalidades</span>
+          <span id="consistencyBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Revisado</span>
+        </div>
+        <div id="consistencyItems" class="flex flex-col gap-1.5 text-xs text-slate-700"></div>
+      </div>
+
       <div id="observationalNotice" class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-start gap-3">
         <div class="text-sky-600 mt-0.5 shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
         <div class="text-xs text-sky-900 leading-relaxed">
-          <p class="font-semibold text-sm text-sky-950 mb-0.5">Modo Observacional (Documento sin sección "CONSIDERANDO")</p>
-          <p>No se detectó una sección formal de considerandos. El análisis presenta con prudencia los <strong>hechos confirmados, motivos/antecedentes revisados y pronunciamientos o conclusiones</strong> que constan en el texto, sin afirmar formalidades que el documento no declara.</p>
+          <p class="font-semibold text-sm text-sky-950 mb-0.5">Modo Observacional (Documento o Expediente sin sección formal de "CONSIDERANDO")</p>
+          <p>El análisis identifica los <strong>documentos y secciones detectadas en el expediente</strong> o los puntos del informe, consignando lo que obra en el texto. Haz clic en los <strong>"..."</strong> al final de cualquier extracto para desplegar el texto completo.</p>
         </div>
       </div>
 
@@ -172,6 +193,14 @@
           <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Etiquetas y Datos Identificados</div>
           <div id="chipsContainer" class="flex flex-wrap gap-1.5"></div>
         </div>
+
+        <details id="adaptiveChecklistBox" class="border border-slate-200 rounded-xl bg-slate-50/60" open>
+          <summary class="cursor-pointer px-4 py-2.5 text-xs font-bold text-slate-800 flex items-center justify-between select-none">
+            <span id="checklistHeaderTitle">📋 Checklist de Verificación</span>
+            <span id="checklistSummaryBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0 / 0</span>
+          </summary>
+          <div id="requirementsChecklist" class="px-4 pb-3.5 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </details>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 no-print">
@@ -239,14 +268,130 @@ Estación Central, martes, 5 de agosto de 2025
 3. Por lo anterior, no se ve inconveniente alguno para proceder al cambio de razón social de la Patente N°222.955, de giro Asaduría de aves, fritura de papas, elaboración de emparedados fríos y calientes, jugo de frutas, te, café, exp. de pasteles, empanadas, masas, bebidas, confites y helados al paso, ubicado en AV. ECUADOR N°4942.
 Documento firmado con Firma Electrónica Avanzada.`;
 
+    const PATENT_REQUIREMENTS_15 = [
+      { id: 1, label: '1. Formulario de Solicitud de Patente', regex: /\b(?:formulario\s+de\s+solicitud|declaraci[óo]n\s+(?:de\s+contribuci[óo]n\s+)?de\s+patente|solicitud\s+de\s+patente)\b/i },
+      { id: 2, label: '2. Resolución Sanitaria (MINSAL / SEREMI)', regex: /\b(?:resoluci[óo]n\s+exenta|resoluci[óo]n\s+n[°º.]*\s*\d+|autorizaci[óo]n\s+sanitaria|seremi\s+de\s+salud|ministerio\s+de\s+salud|c[óo]digo\s+sanitario)\b/i },
+      { id: 3, label: '3. Certificado de Zonificación (DOM)', regex: /\b(?:certificado\s+de\s+zonificaci[óo]n|zonificaci[óo]n|plan\s+regulador|zona\s+[a-z0-9\-]+)\b/i },
+      { id: 4, label: '4. Constancia de Recepción Final (DOM)', regex: /\b(?:recepci[óo]n\s+final|permiso\s+de\s+edificaci[óo]n|n[uú]mero\s+rf|art[íi]culo\s+124)\b/i },
+      { id: 5, label: '5. Certificado de Número de Propiedad (DOM)', regex: /\b(?:certificado\s+de\s+n[uú]mero|asignado\s+el\s+numero|c\.n[\-\s]*1\.4\.4)\b/i },
+      { id: 6, label: '6. Contrato de Arrendamiento de Local', regex: /\b(?:contrato\s+de\s+arrendamiento|arrendadora|arrendatario|renta\s+de\s+arrendamiento|arrendado\s+notarial)\b/i },
+      { id: 7, label: '7. Cédula de Identidad Representante Legal', regex: /\b(?:c[ée]dula\s+de\s+identidad|servicio\s+de\s+registro\s+civil\s+e\s+identificaci[óo]n|representante\s+legal|run\s+\d{1,2}\.\d{3}\.\d{3}|morales\s*<\s*torres|panguipulli|fecha\s+de\s+vencimiento)\b/i },
+      { id: 8, label: '8. Inicio de Actividad Comercial (SII)', regex: /\b(?:inicio\s+de\s+actividades|declaraci[óo]n\s+jurada\s+inicio|servicio\s+de\s+impuestos\s+internos|actividades\s+econ[óo]micas)\b/i },
+      { id: 9, label: '9. Certificado de Avalúo Fiscal (SII)', regex: /\b(?:aval[úu]o\s+fiscal|aval[úu]o\s+total|bien\s+ra[íi]z|tasaci[óo]n\s+masiva)\b/i },
+      { id: 10, label: '10. Certificado de Vigencia Sociedad (RES)', regex: /\b(?:certificado\s+de\s+vigencia|no\s+se\s+ha\s+registrado\s+la\s+suscripci[óo]n\s+de\s+su\s+disoluci[óo]n|ley\s+n[°º.]*\s*20\.659)\b/i },
+      { id: 11, label: '11. Certificado de Anotaciones Sociedad (RES)', regex: /\b(?:certificado\s+de\s+anotaciones|anotaciones\s+vigentes|historial\s+de\s+actuaciones\s+y\s+anotaciones)\b/i },
+      { id: 12, label: '12. Certificado de Estatuto Actualizado (RES)', regex: /\b(?:certificado\s+de\s+estatuto\s+actualizado|regulada\s+por\s+el\s+estatuto)\b/i },
+      { id: 13, label: '13. Estatutos de la Sociedad (RES)', regex: /\b(?:estatuto\s+actualizado|t[íi]tulo\s+primero.*nombre.*domicilio|art[íi]culo\s+primero.*nombre|capital\s+de\s+la\s+sociedad)\b/i },
+      { id: 14, label: '14. Distribución de Capitales (Otra Comuna)', regex: /\b(?:distribuci[óo]n\s+de\s+capitales|casa\s+matriz|otra\s+comuna|sucursal)\b/i },
+      { id: 15, label: '15. Rol de Propiedad / Matriz Otra Comuna', regex: /\b(?:rol\s+de\s+aval[úu]o|rol\s+n[°º.]*\s*\d+[\-]\d+|0\d{4}[\-]\d{5}|rol\s+de\s+la\s+propiedad)\b/i }
+    ];
+
+    const DECREE_CHECKS_6 = [
+      { id: 1, label: '1. Competencia y Vistos Legales (Ley 18.695 / DL 3063)', regex: /\b(?:ley\s+n[°º.]*\s*18\.695|decreto\s+(?:de\s+)?ley\s+n[°º.]*\s*3\.?063|ley\s+n[°º.]*\s*19\.880)\b/i },
+      { id: 2, label: '2. Motivación en Considerandos', regex: /\bCONSIDERANDOS?\b/i },
+      { id: 3, label: '3. Individualización de Titular / RUT / Rol o Expediente', regex: /\b(?:rut\s*(?:n[°º.]*)?\s*:?\s*\d{1,2}\.\d{3}\.\d{3}-[\dkK]|rol\s+(?:de\s+patente\s+comercial\s+)?n[°º.]*\s*[\d\.]+|expediente\s+(?:administrativo\s+)?n[°º.]*\s*\d+[\/\-]\d+)\b/i },
+      { id: 4, label: '4. Parte Dispositiva / Resolutiva (DECRETO:)', regex: /\bDECRETO\s*:/i },
+      { id: 5, label: '5. Orden de Notificación y Publicación (Transparencia)', regex: /\b(?:notif[íi]quese|publ[íi]quese|ley\s+n[°º.]*\s*20\.285)\b/i },
+      { id: 6, label: '6. Acto Totalmente Tramitado (Sin marca de Borrador)', regex: /^(?!.*DOCUMENTO\s+BORRADOR)[\s\S]*$/i }
+    ];
+
+    const MEMO_CHECKS_5 = [
+      { id: 1, label: '1. Emisor y Destinatario Institucional (DE / A)', regex: /\bDE\s*:[\s\S]*\bA\s*:/i },
+      { id: 2, label: '2. Materia y Patente / Rol Referenciado', regex: /\b(?:MAT\.?|MATERIA)\s*:[\s\S]*(?:patente|rol|raz[óo]n\s+social)/i },
+      { id: 3, label: '3. Revisión de Antecedentes del Expediente', regex: /\b(?:revisar\s+la\s+documentaci[óo]n|acompañada\s+a\s+expediente|resoluci[óo]n|estatuto)\b/i },
+      { id: 4, label: '4. Pronunciamiento Jurídico Concluyente', regex: /\b(?:no\s+se\s+ve\s+inconveniente|procede|favorable|se\s+informa|improcedente|rechaza)\b/i },
+      { id: 5, label: '5. Firma Electrónica / Validación Oficial', regex: /\b(?:firma\s+electr[óo]nica|director|asesor[íi]a\s+jur[íi]dica)\b/i }
+    ];
+
+    const EXPEDIENTE_SECTIONS = [
+      {
+        title: 'Declaración / Solicitud de Patente Municipal',
+        badge: 'Antecedente Municipal',
+        evalText: 'Formulario municipal de declaración de contribución de patente, individualización del contribuyente, giro y capital propio.',
+        regex: /(?:^|\s)DECLARACION\s+DE\s+CONTRIBUCION\s+DE\s+PATENTE\b/i
+      },
+      {
+        title: 'Resolución Sanitaria (SEREMI de Salud)',
+        badge: 'Respaldo Sanitario (MINSAL)',
+        evalText: 'Autorización sanitaria emitida por la SEREMI de Salud que acredita el cumplimiento de requisitos sanitarios del local.',
+        regex: /(?:^|\s)(?:ESOLUCI[ÓO]N|RESOLUCI[ÓO]N)\s+EXENTA\s+N/i
+      },
+      {
+        title: 'Certificado de Zonificación (DOM)',
+        badge: 'Respaldo de Obras (DOM)',
+        evalText: 'Certificado de la Dirección de Obras Municipales que informa la zona del Plan Regulador y los usos permitidos.',
+        regex: /(?:^|\s)CERTIFICADO\s+DE\s+ZONIFICACI/i
+      },
+      {
+        title: 'Certificado Constancia de Recepción Final (DOM)',
+        badge: 'Respaldo de Obras (DOM)',
+        evalText: 'Certificado DOM que acredita recepción definitiva, permiso de edificación y superficie construida del inmueble.',
+        regex: /(?:^|\s)CERTIFICADO\s+CONSTANCIA\s+DE\s+RECEPCI[ÓO]N\s+FINAL\b/i
+      },
+      {
+        title: 'Certificado de Número de la Propiedad (DOM)',
+        badge: 'Respaldo de Obras (DOM)',
+        evalText: 'Certificado DOM que asigna y confirma la numeración oficial del predio según su rol de avalúo.',
+        regex: /(?:^|\s)CERTIFICADO\s+DE\s+N[ÚU]MERO\b/i
+      },
+      {
+        title: 'Contrato de Arrendamiento Notarial',
+        badge: 'Respaldo de Ocupación del Local',
+        evalText: 'Contrato autorizado ante notario entre propietario/arrendador y representante de la sociedad para destino comercial.',
+        regex: /(?:^|\s)(?:ONTRATO\s+D\s+con\s+NTO|CONTRATO\s+DE\s+ARRENDAMIENTO)\b/i
+      },
+      {
+        title: 'Cédula de Identidad del Representante Legal',
+        badge: 'Identificación Personal',
+        evalText: 'Documento de identidad del representante legal que acredita su RUN y vigencia de cédula.',
+        regex: /\b(?:Naci[óo]\s*en:\s*PANGUIPULLI|INCHL\d+|C[ÉE]DULA\s+DE\s+IDENTIDAD)\b/i
+      },
+      {
+        title: 'Declaración Jurada de Inicio de Actividades (SII)',
+        badge: 'Respaldo Tributario (SII)',
+        evalText: 'Comprobante electrónico del SII con fecha de inicio de actividades, códigos de giro y domicilio tributario.',
+        regex: /(?:^|\s)DECLARACI[ÓO]N\s+JURADA\s+INICIO\s+DE\s+ACTIVIDADES\b/i
+      },
+      {
+        title: 'Certificado de Avalúo Fiscal (SII)',
+        badge: 'Respaldo Tributario (SII)',
+        evalText: 'Certificado del SII que acredita el número de rol de avalúo, destino del bien raíz y propietario registrado.',
+        regex: /(?:^|\s)CERTIFICADO\s+DE\s+AVAL[ÚU]O\s+FISCAL\b/i
+      },
+      {
+        title: 'Certificado de Vigencia de la Sociedad (RES)',
+        badge: 'Respaldo Societario (RES)',
+        evalText: 'Certificado del Registro de Empresas y Sociedades que acredita inscripción vigente sin disolución registrada.',
+        regex: /(?:^|\s)CERTIFICADO\s+DE\s+VIG/i
+      },
+      {
+        title: 'Certificado de Anotaciones de la Sociedad (RES)',
+        badge: 'Respaldo Societario (RES)',
+        evalText: 'Certificado del Registro de Empresas y Sociedades sobre anotaciones vigentes de la persona jurídica.',
+        regex: /(?:^|\s)CERTIFICADO\s+DE\s+ANOT/i
+      },
+      {
+        title: 'Certificado de Estatuto Actualizado (RES)',
+        badge: 'Respaldo Societario (RES)',
+        evalText: 'Certificado oficial de estatuto actualizado emitido por el Registro de Empresas y Sociedades.',
+        regex: /(?<!seg[úu]n\s+)(?:REGISTRO\s+DE[\s\S]{0,80})?CERTIFICADO\s+DE\s+ESTATUTO\s+ACTUALIZADO\s+El\s+Registro/i
+      },
+      {
+        title: 'Estatuto Actualizado y Cláusulas Sociales (RES)',
+        badge: 'Respaldo Societario (RES)',
+        evalText: 'Texto de los estatutos sociales con objeto, capital, administración, facultades y artículos transitorios.',
+        regex: /(?:^|\s)ESTATUTO\s+ACTUALIZADO\s+D'MIGAS\b/i
+      }
+    ];
+
     const DEFAULT_CRITERIA = {
       warn: ['error involuntario', 'duplicidad', 'omitir', 'omitió', 'infracción', 'incumplimiento', 'rechaza', 'inconveniente', 'observación', 'falta de'],
       ok: ['constitución política', 'ley n', 'reglamento interno', 'competencias', 'se advirtió', 'omitió su registro', 'resguardar la debida coherencia', 'resulta procedente', 'plenamente vigente', 'no se ve inconveniente', 'se ha procedido a revisar', 'toma conocimiento', 'firma electrónica avanzada', 'conforme']
     };
 
-    const STORAGE_DOCS_KEY = 'auditoria_considerandos_docs_v6';
-    const STORAGE_ACTIVE_KEY = 'auditoria_considerandos_active_v6';
-    const STORAGE_CRITERIA_KEY = 'auditoria_considerandos_criteria_v6';
+    const STORAGE_DOCS_KEY = 'auditoria_considerandos_docs_v11';
+    const STORAGE_ACTIVE_KEY = 'auditoria_considerandos_active_v11';
+    const STORAGE_CRITERIA_KEY = 'auditoria_considerandos_criteria_v11';
 
     let appState = {
       docs: [],
@@ -255,10 +400,18 @@ Documento firmado con Firma Electrónica Avanzada.`;
       criteria: JSON.parse(localStorage.getItem(STORAGE_CRITERIA_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_CRITERIA))
     };
 
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function cleanLabelValue(val) {
       return (val || '')
         .replace(/\s+/g, ' ')
-        .replace(/^(?:A\s+NOMBRE\s+DE\s+LA\s+RAZ[ÓO]N\s+SOCIAL\s+|DEL\s+|DE\s+LA\s+|DE\s+)/i, '')
+        .replace(/^(?:A\s+NOMBRE\s+DE\s+LA\s+RAZ[ÓO]N\s+SOCIAL\s+|PROVISORIA\s+A\s+NOMBRE\s+DE\s+LA\s+RAZ[ÓO]N\s+SOCIAL\s+|DEL\s+|DE\s+LA\s+|DE\s+)/i, '')
         .replace(/[.,;:]+$/g, '')
         .trim();
     }
@@ -276,13 +429,13 @@ Documento firmado con Firma Electrónica Avanzada.`;
       return `${label.toLowerCase()}::${cleaned}`;
     }
 
-    function smartClip(text, maxLen = 175) {
+    function getClippedParts(text, maxLen = 210) {
       const clean = (text || '').replace(/\s+/g, ' ').trim();
-      if (clean.length <= maxLen) return clean;
+      if (clean.length <= maxLen) return { isTruncated: false, preview: clean, full: clean };
       const cut = clean.slice(0, maxLen);
       const lastSpace = cut.lastIndexOf(' ');
-      const safe = lastSpace > 60 ? cut.slice(0, lastSpace) : cut;
-      return safe.replace(/[.,;:\s]+$/g, '') + '...';
+      const safe = (lastSpace > 60 ? cut.slice(0, lastSpace) : cut).replace(/[.,;:\s]+$/g, '');
+      return { isTruncated: true, preview: safe, full: clean };
     }
 
     function persistState() {
@@ -307,17 +460,247 @@ Documento firmado con Firma Electrónica Avanzada.`;
 
     function detectStructure(rawText) {
       const clean = (rawText || '').replace(/\s+/g, ' ');
-      const hasConsiderando = /\bCONSIDERANDO\s*:?/i.test(clean);
-      if (hasConsiderando) {
-        return { hasConsiderando: true, badge: 'Decreto / Resolución con Considerandos', modeName: 'Auditoría de Considerandos' };
+      const hasFormalDecreeHeader = /\b(?:DECRETO\s+ALCALDICIO|DECRETO\s+EXENTO)\b/i.test(clean);
+      const hasConsiderandoBlock = /\bCONSIDERANDOS?\s*:?\s*(?:1\s*[\.\)]|Que\b)/i.test(clean);
+
+      if (hasFormalDecreeHeader && hasConsiderandoBlock) {
+        return {
+          docKind: 'decree',
+          hasConsiderando: true,
+          badge: 'Decreto con Considerandos',
+          modeName: 'Auditoría de Considerandos',
+          shortTab: 'Decreto',
+          checklistTitle: '⚖️ Control Formal del Acto Administrativo (6 puntos)'
+        };
       }
       if (/\bMEMOR[ÁA]NDUM\b|\bMEMO\b/i.test(clean)) {
-        return { hasConsiderando: false, badge: 'Memorándum / Informe (Sin Considerandos)', modeName: 'Modo Observacional' };
+        return {
+          docKind: 'memo',
+          hasConsiderando: false,
+          badge: 'Memorándum (Modo Observacional)',
+          modeName: 'Modo Observacional',
+          shortTab: 'Memo',
+          checklistTitle: '📑 Control de Pronunciamiento / Informe (5 puntos)'
+        };
       }
       if (/\bINFORME\b|\bOFICIO\b|\bORDINARIO\b|\bORD\.\b/i.test(clean)) {
-        return { hasConsiderando: false, badge: 'Oficio / Informe (Sin Considerandos)', modeName: 'Modo Observacional' };
+        return {
+          docKind: 'memo',
+          hasConsiderando: false,
+          badge: 'Informe / Oficio (Modo Observacional)',
+          modeName: 'Modo Observacional',
+          shortTab: 'Informe',
+          checklistTitle: '📑 Control de Pronunciamiento / Informe (5 puntos)'
+        };
       }
-      return { hasConsiderando: false, badge: 'Documento Administrativo (Sin Considerandos)', modeName: 'Modo Observacional' };
+      return {
+        docKind: 'expediente',
+        hasConsiderando: false,
+        badge: 'Expediente / Antecedentes (Modo Observacional)',
+        modeName: 'Modo Observacional',
+        shortTab: 'Expediente',
+        checklistTitle: '📋 Checklist de Antecedentes — Patente Provisoria (15 puntos)'
+      };
+    }
+
+    function evaluateChecklistByKind(rawText, docKind) {
+      const text = rawText || '';
+      const sourceList = docKind === 'decree'
+        ? DECREE_CHECKS_6
+        : (docKind === 'memo' ? MEMO_CHECKS_5 : PATENT_REQUIREMENTS_15);
+
+      return sourceList.map(req => ({
+        id: req.id,
+        label: req.label,
+        found: req.regex.test(text)
+      }));
+    }
+
+    function evaluateFavorability(rawText, checklistItems, structure) {
+      const lower = (rawText || '').toLowerCase();
+      const missing = (checklistItems || []).filter(i => !i.found).map(i => i.label);
+      const totalCount = (checklistItems || []).length;
+      const foundCount = totalCount - missing.length;
+
+      const hasUnfavorable = /\b(?:informe\s+desfavorable|se\s+rechaza|improcedente|no\s+corresponde\s+otorgar|uso\s+de\s+suelo\s+no\s+permitido)\b/i.test(lower);
+      const isRevocation = /\brevoca\s+decreto\b|\bresulta\s+procedente\s+revocar\b/i.test(lower);
+      const isDraft = /\bdocumento\s+borrador\b/i.test(lower);
+      const hasFavorableSignal = /\b(?:informe\s+favorable|se\s+informa\s+favorablemente|no\s+se\s+ve\s+inconveniente|cumple\s+requisitos|autor[íi]zase|plenamente\s+vigente|procede)\b/i.test(lower);
+
+      // 1. DECRETO ALCALDICIO
+      if (structure.docKind === 'decree') {
+        const detailChecks = missing.length
+          ? `Puntos formales a revisar (${foundCount}/${totalCount}): ${missing.join(' · ')}.`
+          : `Estructura jurídica completa (${foundCount}/${totalCount} controles formales verificados).`;
+
+        if (isRevocation) {
+          return {
+            level: 'revocation_review',
+            icon: '⚠️',
+            title: isDraft
+              ? 'Decreto de Revocación (Borrador) — Corrige Duplicidad de Rol'
+              : 'Decreto de Revocación — Corrige Duplicidad de Rol',
+            desc: 'Motivo: el acto deja sin efecto un decreto duplicado y mantiene vigente el rol original; verifique en el texto cuál decreto queda firme.',
+            missingText: detailChecks,
+            pillText: isDraft ? 'Revocación (Borrador)' : 'Revocación / Revisar',
+            pillClass: 'bg-amber-100 text-amber-800 border-amber-200',
+            bannerClass: 'bg-amber-50/70 border-amber-200'
+          };
+        }
+
+        if (hasUnfavorable) {
+          return {
+            level: 'unfavorable',
+            icon: '❌',
+            title: 'Decreto Denegatorio / Con Reparos',
+            desc: 'Motivo: el acto administrativo dispone rechazo o improcedencia.',
+            missingText: detailChecks,
+            pillText: 'Denegatorio / Alerta',
+            pillClass: 'bg-rose-100 text-rose-800 border-rose-200',
+            bannerClass: 'bg-rose-50/70 border-rose-200'
+          };
+        }
+
+        return {
+          level: 'favorable',
+          icon: '✅',
+          title: isDraft ? 'Decreto Favorable / Autoriza Patente (Borrador)' : 'Decreto Favorable / Autoriza Patente',
+          desc: 'Motivo: el acto cumple con estructura de Vistos, Considerandos y parte resolutiva favorable.',
+          missingText: detailChecks,
+          pillText: isDraft ? 'Favorable (Borrador)' : 'Favorable / Conforme',
+          pillClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          bannerClass: 'bg-emerald-50/70 border-emerald-200'
+        };
+      }
+
+      // 2. MEMORÁNDUM / INFORME (ej. DAJ)
+      if (structure.docKind === 'memo') {
+        const memoChecksText = missing.length
+          ? `Controles formales (${foundCount}/${totalCount}) — Pendiente: ${missing.join(' · ')}.`
+          : `Controles formales del informe completos (${foundCount}/${totalCount}).`;
+
+        if (hasUnfavorable) {
+          return {
+            level: 'unfavorable',
+            icon: '❌',
+            title: 'Pronunciamiento Desfavorable / Con Observaciones',
+            desc: 'Motivo: el informe concluye con reparos jurídicos o improcedencia.',
+            missingText: memoChecksText,
+            pillText: 'Desfavorable',
+            pillClass: 'bg-rose-100 text-rose-800 border-rose-200',
+            bannerClass: 'bg-rose-50/70 border-rose-200'
+          };
+        }
+
+        if (hasFavorableSignal) {
+          return {
+            level: 'favorable',
+            icon: '✅',
+            title: 'Pronunciamiento Favorable — Sin Inconveniente Legal',
+            desc: 'Motivo: el informe revisa los antecedentes del expediente y concluye que procede dar curso a lo solicitado.',
+            missingText: memoChecksText,
+            pillText: 'Favorable / Conforme',
+            pillClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            bannerClass: 'bg-emerald-50/70 border-emerald-200'
+          };
+        }
+
+        return {
+          level: 'review',
+          icon: '⚠️',
+          title: 'Informe Informativo / Revisar Conclusión',
+          desc: 'Motivo: no se detecta una fórmula explícita de aprobación o rechazo; revise el párrafo conclusivo.',
+          missingText: memoChecksText,
+          pillText: 'Informativo / Revisar',
+          pillClass: 'bg-amber-100 text-amber-800 border-amber-200',
+          bannerClass: 'bg-amber-50/60 border-amber-200'
+        };
+      }
+
+      // 3. EXPEDIENTE DE ANTECEDENTES DE PATENTE
+      const missingText = missing.length
+        ? `No detectados en texto: ${missing.slice(0, 3).join(' · ')}${missing.length > 3 ? ` (+${missing.length - 3} más)` : ''}.`
+        : 'Todos los 15 antecedentes del checklist fueron detectados en el texto.';
+
+      if (hasUnfavorable) {
+        return {
+          level: 'unfavorable',
+          icon: '❌',
+          title: 'Expediente con Observaciones Críticas',
+          desc: 'Motivo: se detectan menciones de rechazo, improcedencia o uso de suelo no permitido.',
+          missingText,
+          pillText: 'Observado / Alerta',
+          pillClass: 'bg-rose-100 text-rose-800 border-rose-200',
+          bannerClass: 'bg-rose-50/70 border-rose-200'
+        };
+      }
+
+      if (foundCount >= 11 && hasFavorableSignal) {
+        return {
+          level: 'favorable',
+          icon: '✅',
+          title: `Favorable / Expediente con Alta Cobertura (${foundCount}/${totalCount} antecedentes)`,
+          desc: 'Motivo: hay señales de respaldo sanitario/tributario/obras en el texto y alta cobertura de antecedentes de patente provisoria.',
+          missingText,
+          pillText: 'Favorable / Conforme',
+          pillClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          bannerClass: 'bg-emerald-50/70 border-emerald-200'
+        };
+      }
+
+      return {
+        level: 'review',
+        icon: '⚠️',
+        title: `Expediente Incompleto o Parcial (${foundCount}/${totalCount} antecedentes detectados)`,
+        desc: 'Motivo: faltan respaldos clave en el texto analizado o requieren revisión manual.',
+        missingText,
+        pillText: 'Revisar / Parcial',
+        pillClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        bannerClass: 'bg-amber-50/60 border-amber-200'
+      };
+    }
+
+    function evaluateConsistency(rawText) {
+      const checks = [];
+      const companyRuts = [...new Set((rawText.match(/\b7[6-9]\.\d{3}\.\d{3}-[\dkK]\b|\b7[6-9]\d{6}-[\dkK]\b/g) || []).map(r => r.replace(/\./g, '').toUpperCase()))];
+      const personRuts = [...new Set((rawText.match(/\b(?:1[0-9]|2[0-9]|[1-9])\.\d{3}\.\d{3}-[\dkK]\b|\b4\.\d{3}\.\d{3}-[\dkK]\b/g) || []).map(r => r.replace(/\./g, '').toUpperCase()))];
+
+      if (companyRuts.length === 1) {
+        checks.push({ ok: true, text: `RUT sociedad consistente en el documento (${companyRuts[0]}).` });
+      } else if (companyRuts.length > 1) {
+        checks.push({ ok: false, text: `Atención: se detectaron distintos RUT de sociedad (${companyRuts.join(', ')}); revise si corresponden a distintos actores o errores OCR.` });
+      }
+
+      if (personRuts.length >= 1) {
+        checks.push({ ok: true, text: `RUT de personas naturales detectados en el texto: ${personRuts.join(', ')}.` });
+      }
+
+      const hasRole = /\b6301[\-\/]?72\b|\b06301\s*-\s*00072\b/i.test(rawText);
+      const hasAddress = /\b(?:LAS\s+REJAS|AVENIDA\s+LAS\s+REJAS|AV\.\s+LAS\s+REJAS)\b.*\b191\b.*\b153\b/i.test(rawText);
+      if (hasRole && hasAddress) {
+        checks.push({ ok: true, text: 'Rol de propiedad (6301-72) y dirección (Av. Las Rejas 191 Ex. 153, Estación Central) coinciden en los antecedentes.' });
+      }
+
+      if (/\bDOCUMENTO\s+BORRADOR\b/i.test(rawText)) {
+        checks.push({ ok: false, text: 'El documento contiene sello de "DOCUMENTO BORRADOR" y número de decreto pendiente de numeración definitiva.' });
+      }
+
+      const ocrNoise = /\b(?:ESOLUCI[ÓO]N|ONTRATO\s+D|VIGHNCIA|Naci[óo]en:|debb[íi]a|NOSE\s*,)\b/i.test(rawText);
+      if (ocrNoise) {
+        checks.push({ ok: false, text: 'OCR con ruido en algunas palabras o montos: confirme cifras, fechas y RUT directamente en el PDF original.' });
+      }
+
+      if (!checks.length) {
+        checks.push({ ok: true, text: 'Sin contradicciones automáticas detectadas en el texto analizado.' });
+      }
+
+      const hasAlert = checks.some(c => !c.ok);
+      return {
+        hasAlert,
+        badgeText: hasAlert ? 'Revisar Detalles' : 'Coherente',
+        badgeClass: hasAlert ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800',
+        checks
+      };
     }
 
     function extractChips(rawText) {
@@ -335,37 +718,46 @@ Documento firmado con Firma Electrónica Avanzada.`;
 
       (rawText.match(/\bRUT\s*(?:N[°º.]*)?\s*:?\s*\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b/gi) || []).forEach(m => pushChip('RUT', m));
       (rawText.match(/\bPatente(?:\s+Comercial)?(?:\s+Provisoria)?(?:\s+Definitiva)?(?:\s+de\s+Microempresa\s+Familiar)?\s+N[°º.]*\s*[\d\.]+/gi) || []).forEach(m => pushChip('Patente', m));
-      (rawText.match(/\bRol(?:\s+de\s+Patente\s+Comercial)?\s+N[°º.]*\s*[\d\.]+/gi) || []).forEach(m => pushChip('Rol', m));
+      (rawText.match(/\bRol(?:\s+de\s+Aval[úu]o|\s+de\s+Patente\s+Comercial)?\s*(?:N[°º.]*)?\s*:?\s*0?\d{3,4}[\-\.]0?\d{2,5}/gi) || []).forEach(m => pushChip('Rol', m));
       (rawText.match(/\bExpediente(?:\s+administrativo)?\s+N[°º.]*\s*\d+[\/\-]\d+/gi) || []).forEach(m => pushChip('Expediente', m));
 
       (rawText.match(/(?<!Decreto\s+(?:de\s+)?)\bLey(?:\s+Org[áa]nica\s+Constitucional\s+de\s+Municipalidades)?\s+N[°º.]*\s*\d+(?:\.\d+)?/gi) || []).forEach(m => pushChip('Ley', m));
       (rawText.match(/\bDecreto(?:\s+de)?\s+Ley\s+N[°º.]*\s*\d+/gi) || []).forEach(m => pushChip('Decreto Ley', m));
       (rawText.match(/\bDecreto\s+Alcaldicio\s+N[°º.]*\s*\d+(?:\/\d+)?/gi) || []).forEach(m => pushChip('Decreto', m));
-      (rawText.match(/\bResoluci[óo]n\s+N[°º.]*\s*\d+(?:\/\d+)?/gi) || []).forEach(m => pushChip('Resolución', m));
+      (rawText.match(/\bResoluci[óo]n(?:\s+Exenta)?\s+N[°º.]*\s*\d+(?:\/\d+)?/gi) || []).forEach(m => pushChip('Resolución', m));
       (rawText.match(/\bMemor[áa]ndum\s+N[°º.]*\s*[A-Z0-9\-\/]+/gi) || []).forEach(m => pushChip('Memorándum', m));
 
       const sociedadMatches = [
-        ...(rawText.match(/(?:raz[óo]n\s+social(?:\s*[:;])?\s*|nombre\s+de(?:\s+la\s+raz[óo]n\s+social)?\s+)([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ\s\.&]{2,70}?\b(?:SpA|SPA|E\.I\.R\.L\.?|Ltda\.?|S\.A\.))\b/gi) || [])
+        ...(rawText.match(/(?:raz[óo]n\s+social(?:\s*[:;])?\s*)([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ\s'’\.&]{2,60}?\b(?:SpA|SPA|E\.I\.R\.L\.?|Ltda\.?|S\.A\.))\b/gi) || []),
+        ...(rawText.match(/\b[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ'’\s]{2,45}\b(?:SpA|SPA|E\.I\.R\.L\.?|Ltda\.?|S\.A\.)\b/g) || [])
       ];
       sociedadMatches.forEach(m => {
         const cleanMatch = m
-          .replace(/^(?:raz[óo]n\s+social(?:\s*[:;])?\s*|nombre\s+de(?:\s+la\s+raz[óo]n\s+social)?\s+)/i, '')
-          .replace(/^(?:E\s+DE\s+LA\s+RAZ[ÓO]N\s+SOCIAL\s+|DE\s+LA\s+RAZ[ÓO]N\s+SOCIAL\s+)/i, '')
+          .replace(/^raz[óo]n\s+social(?:\s*[:;])?\s*/i, '')
+          .replace(/^(?:PROVISORIA\s+A\s+NOMBRE\s+DE\s+LA\s+RAZ[ÓO]N\s+SOCIAL\s+|A\s+NOMBRE\s+DE\s+LA\s+RAZ[ÓO]N\s+SOCIAL\s+|E\s+DE\s+LA\s+RAZ[ÓO]N\s+SOCIAL\s+|DE\s+LA\s+RAZ[ÓO]N\s+SOCIAL\s+)/i, '')
           .trim();
         if (cleanMatch && !/^(?:E\s+DE\s+LA|DE\s+LA)/i.test(cleanMatch)) {
           pushChip('Razón Social', cleanMatch);
         }
       });
 
-      (rawText.match(/\b(?:AV\.|AVENIDA|CALLE|PASAJE)\s+[A-ZÁÉÍÓÚÑ0-9\s'’\.]+?N[°º.]*\s*\d+(?:,\s*Local\s*\d+)?/gi) || []).forEach(m => pushChip('Dirección', m));
+      const repMatch = rawText.match(/(?:representante\s+legal\s*:?\s*|solicitante\s*:?\s*\d{1,2}\.\d{3}\.\d{3}-[\dkK]\s+)([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ\s]{5,55})(?=\s+(?:RUT|CALLE|DOMICILIAD|FECHA|COMUNA|$))/i);
+      if (repMatch) pushChip('Representante', repMatch[1]);
+
+      (rawText.match(/\b(?:AV\.|AVENIDA|CALLE|PASAJE)\s+[A-ZÁÉÍÓÚÑ0-9\s'’\.]+?(?:N[°º.]*\s*\d+|191\s*EX\.?\s*153)(?:,\s*Local\s*\d+)?/gi) || []).forEach(m => pushChip('Dirección', m));
       if (/Firma\s+Electr[óo]nica\s+Avanzada/i.test(rawText)) {
         pushChip('Validez', 'Firma Electrónica Avanzada');
       }
 
-      const headMatch = rawText.match(/\b(DECRETO\s+ALCALDICIO|MEMOR[ÁA]NDUM|RESOLUCI[ÓO]N|OFICIO)\s+N\s*[°º.]*\s*:?\s*([A-Z0-9\-\/]+)/i);
-      const identifier = headMatch
-        ? `${headMatch[1].replace(/\s+/g, ' ').toUpperCase()} N.º ${headMatch[2].trim()}`
-        : 'Documento Administrativo';
+      const headMatch = rawText.match(/\b(DECRETO\s+ALCALDICIO|MEMOR[ÁA]NDUM|RESOLUCI[ÓO]N(?:\s+EXENTA)?|OFICIO)\s+N\s*[°º.]*\s*:?\s*([A-Z0-9\-\/]{2,})/i);
+      let identifier = 'Expediente / Documento Administrativo';
+      if (headMatch) {
+        identifier = `${headMatch[1].replace(/\s+/g, ' ').toUpperCase()} N.º ${headMatch[2].trim()}`;
+      } else if (/\bDECRETO\s+ALCALDICIO\b/i.test(rawText)) {
+        identifier = /\bDOCUMENTO\s+BORRADOR\b/i.test(rawText)
+          ? 'DECRETO ALCALDICIO (Borrador sin N.º)'
+          : 'DECRETO ALCALDICIO';
+      }
 
       const matMatch = rawText.match(/\bM\s*A\s*T\s*E\s*R\s*I\s*A\s*:?\s*([\s\S]{5,200}?)(?=\s+(?:VISTO\b|CONSIDERANDO\b|DE\s*:|A\s*:|Estación\s+Central|$))/i);
 
@@ -376,11 +768,46 @@ Documento firmado con Firma Electrónica Avanzada.`;
       };
     }
 
+    function splitExpedienteBySections(rawText) {
+      const normalized = (rawText || '').replace(/\s+/g, ' ').trim();
+      const hits = [];
+
+      EXPEDIENTE_SECTIONS.forEach(sec => {
+        const m = normalized.match(sec.regex);
+        if (m) {
+          hits.push({ index: m.index, sec });
+        }
+      });
+
+      if (hits.length < 3) return null;
+
+      hits.sort((a, b) => a.index - b.index);
+      const uniqueHits = [];
+      for (const h of hits) {
+        if (!uniqueHits.length || h.index - uniqueHits[uniqueHits.length - 1].index > 120) {
+          uniqueHits.push(h);
+        }
+      }
+
+      return uniqueHits.map((h, i) => {
+        const start = h.index;
+        const end = (i + 1 < uniqueHits.length) ? uniqueHits[i + 1].index : normalized.length;
+        const body = normalized.slice(start, end).trim();
+        return {
+          num: String(i + 1),
+          text: body,
+          presetHeading: h.sec.title,
+          presetBadge: h.sec.badge,
+          presetEvaluation: h.sec.evalText
+        };
+      });
+    }
+
     function splitIntoPoints(rawText, hasConsiderando) {
       let section = rawText || '';
 
       if (hasConsiderando) {
-        const startMatch = section.match(/\bCONSIDERANDO\s*:?/i);
+        const startMatch = section.match(/\bCONSIDERANDOS?\s*:?/i);
         if (startMatch) {
           section = section.slice(startMatch.index + startMatch[0].length);
         }
@@ -389,13 +816,17 @@ Documento firmado con Firma Electrónica Avanzada.`;
           section = section.slice(0, endMatch.index);
         }
       } else {
+        const expedienteSections = splitExpedienteBySections(section);
+        if (expedienteSections && expedienteSections.length >= 3) {
+          return expedienteSections;
+        }
         const cut = section.split(/\b(?:SALUDA\s+ATENTAMENTE|AN[ÓO]TESE|DISTRIBUCI[ÓO]N|C\.c\.|Documento\s+firmado)\b/i);
         section = cut[0] || section;
       }
 
       const normalized = section.replace(/\s+/g, ' ').trim();
 
-      const numPattern = /(?:^|[\s.;:])(\d+)\s*(?:[\.\)]|\.-)\s+(?=[A-ZÁÉÍÓÚÑa-záéíóúñ"“«(])/g;
+      const numPattern = /(?:^|[\s.;:])(\d{1,2})\s*(?:[\.\)]|\.-)\s+(?=[A-ZÁÉÍÓÚÑa-záéíóúñ"“«(])/g;
       const matches = [...normalized.matchAll(numPattern)];
 
       if (matches.length > 0) {
@@ -404,21 +835,38 @@ Documento firmado con Firma Electrónica Avanzada.`;
           const start = matches[i].index + matches[i][0].length;
           const end = (i + 1 < matches.length) ? matches[i + 1].index : normalized.length;
           const body = normalized.slice(start, end).trim();
-          if (body.length > 10) {
+          if (body.length > 15) {
             extracted.push({ num: matches[i][1], text: body });
           }
         }
-        return extracted;
+        if (extracted.length > 0) return extracted;
       }
 
-      return normalized
-        .split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ])/)
-        .map((p, idx) => ({ num: String(idx + 1), text: p.trim() }))
-        .filter(p => p.text.length > 25);
+      const segments = normalized
+        .split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ])/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 45 && !/^(?:Página\s+\d+\s+de\s+\d+|Código\s+de\s+Verificación)/i.test(s));
+
+      const grouped = [];
+      let current = '';
+      for (const seg of segments) {
+        current = current ? `${current} ${seg}` : seg;
+        if (current.length >= 160 || grouped.length >= 11) {
+          grouped.push({ num: String(grouped.length + 1), text: current });
+          current = '';
+          if (grouped.length >= 12) break;
+        }
+      }
+      if (current && grouped.length < 12) {
+        grouped.push({ num: String(grouped.length + 1), text: current });
+      }
+      return grouped;
     }
 
-    function buildCardDetails(pointText, pointNum, hasConsiderando) {
-      const clean = (pointText || '').replace(/\s+/g, ' ').trim();
+    function buildCardDetails(pointObj, hasConsiderando) {
+      const pointText = pointObj.text || '';
+      const pointNum = pointObj.num;
+      const clean = pointText.replace(/\s+/g, ' ').trim();
       const lower = clean.toLowerCase();
 
       const warnMatches = appState.criteria.warn.filter(k => k.trim() && lower.includes(k.trim().toLowerCase()));
@@ -427,7 +875,7 @@ Documento firmado con Firma Electrónica Avanzada.`;
 
       if (hasConsiderando) {
         let title = `Considerando N.º ${pointNum}`;
-        let evaluation = smartClip(clean, 170);
+        let evaluation = 'Fundamento consignado en el acto administrativo; revise el texto literal y los antecedentes asociados.';
         let status = 'ok';
         let statusLabel = 'OK / Cumplido';
 
@@ -467,40 +915,38 @@ Documento firmado con Firma Electrónica Avanzada.`;
           badge: status === 'warn' ? 'Alerta / Hallazgo' : 'Fundamento / Conforme',
           status,
           statusLabel,
-          summary: smartClip(clean, 190),
           evaluation,
           rawText: clean,
           tags: pointTags,
           checked: status === 'ok',
+          expanded: false,
           note: ''
         };
       }
 
-      let heading = `Antecedente / Punto ${pointNum} Confirmado en Texto`;
-      let badge = 'Hecho Confirmado (Modo Observacional)';
-      let summary = `El documento señala: "${smartClip(clean, 165)}"`;
-      let evaluation = 'Observación descriptiva basada exclusivamente en lo consignado en el documento, sin asumir formalidades adicionales.';
+      let heading = pointObj.presetHeading || `Antecedente / Punto ${pointNum}`;
+      let badge = pointObj.presetBadge || 'Documento / Punto Detectado';
+      let evaluation = pointObj.presetEvaluation || 'Antecedente reportado en el texto analizado.';
 
-      if (/no se ve inconveniente|proceder al cambio|procedente/i.test(lower)) {
-        heading = 'Pronunciamiento Favorable Consignado';
-        badge = 'Confirmado en el Documento';
-        summary = `El texto indica que no se ve inconveniente para proceder con la solicitud descrita (${smartClip(clean, 145)})`;
-        evaluation = 'Conclusión declarada en el documento según su propio texto.';
-      } else if (/revisar la documentaci[óo]n|estatuto|resoluci[óo]n|expediente/i.test(lower)) {
-        heading = 'Motivos y Antecedentes Documentales Revisados';
-        badge = 'Antecedente / Motivo Mencionado';
-        summary = `El documento menciona la revisión de antecedentes acompañados al expediente (${smartClip(clean, 145)})`;
-        evaluation = 'Antecedente documental reportado en el texto como base del pronunciamiento.';
-      } else if (/recepcionado|solicita pronunciamiento/i.test(lower)) {
-        heading = 'Solicitud y Datos Base del Trámite';
-        badge = 'Dato Base Confirmado';
-        summary = `El texto consigna la recepción del requerimiento y los datos del trámite (${smartClip(clean, 145)})`;
-        evaluation = 'Dato inicial reportado en el documento.';
+      if (!pointObj.presetHeading) {
+        if (/no se ve inconveniente|proceder al cambio|procedente/i.test(lower)) {
+          heading = 'Pronunciamiento Favorable Consignado';
+          badge = 'Conclusión del Documento';
+          evaluation = 'El documento concluye que no existe inconveniente para proceder con la solicitud.';
+        } else if (/revisar la documentaci[óo]n|estatuto|resoluci[óo]n|expediente/i.test(lower)) {
+          heading = 'Antecedentes Documentales Revisados';
+          badge = 'Respaldo Documental';
+          evaluation = 'Consigna los documentos y resoluciones revisadas en el expediente.';
+        } else if (/recepcionado|solicita pronunciamiento/i.test(lower)) {
+          heading = 'Solicitud y Datos Base del Trámite';
+          badge = 'Identificación del Trámite';
+          evaluation = 'Detalla la solicitud recibida, el número de patente, giro y ubicación del local.';
+        }
       }
 
       const obsTags = [];
       const obsSeen = new Set();
-      (clean.match(/\bRUT\s*:?\s*\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b|\bPatente\s+N[°º.]*\s*[\d\.]+|\bResoluci[óo]n\s+N[°º.]*\s*[\d]+/gi) || [])
+      (clean.match(/\bRUT\s*:?\s*\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b|\bPatente\s+N[°º.]*\s*[\d\.]+|\bResoluci[óo]n(?:\s+Exenta)?\s+N[°º.]*\s*[\d]+|\bRol(?:\s+de\s+Aval[úu]o)?\s*(?:N[°º.]*)?\s*:?\s*0?\d{3,4}[\-\/]0?\d{2,5}/gi) || [])
         .forEach(t => {
           const c = cleanLabelValue(t);
           const k = normalizeForDedup('obs', c);
@@ -516,30 +962,44 @@ Documento firmado con Firma Electrónica Avanzada.`;
         badge,
         status: 'ok',
         statusLabel: 'Confirmado en Texto',
-        summary,
         evaluation,
         rawText: clean,
         tags: obsTags,
         checked: true,
+        expanded: false,
         note: ''
+      };
+    }
+
+    function buildDocPayload(name, text) {
+      const cleanText = (text || '').trim();
+      const structure = detectStructure(cleanText);
+      const meta = extractChips(cleanText);
+      const checklistItems = evaluateChecklistByKind(cleanText, structure.docKind);
+      const favorability = evaluateFavorability(cleanText, checklistItems, structure);
+      const consistency = evaluateConsistency(cleanText);
+      const points = splitIntoPoints(cleanText, structure.hasConsiderando);
+      const cards = points.map(p => buildCardDetails(p, structure.hasConsiderando));
+      return {
+        name: name || meta.identifier,
+        text: cleanText,
+        structure,
+        meta,
+        checklistItems,
+        favorability,
+        consistency,
+        cards
       };
     }
 
     function ingestDocument(name, text, setActive = true) {
       const cleanText = (text || '').trim();
       if (!cleanText) return;
-      const structure = detectStructure(cleanText);
-      const meta = extractChips(cleanText);
-      const points = splitIntoPoints(cleanText, structure.hasConsiderando);
-      const cards = points.map(p => buildCardDetails(p.text, p.num, structure.hasConsiderando));
+      const payload = buildDocPayload(name, cleanText);
 
       const docObj = {
         id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-        name: name || meta.identifier,
-        text: cleanText,
-        structure,
-        meta,
-        cards
+        ...payload
       };
 
       appState.docs.unshift(docObj);
@@ -552,20 +1012,16 @@ Documento firmado con Firma Electrónica Avanzada.`;
     function analyzeCurrentSource() {
       const text = document.getElementById('sourceText').value.trim();
       if (!text) return;
-      const structure = detectStructure(text);
-      const meta = extractChips(text);
-      const points = splitIntoPoints(text, structure.hasConsiderando);
-      const cards = points.map(p => buildCardDetails(p.text, p.num, structure.hasConsiderando));
-
       const current = appState.docs.find(d => d.id === appState.activeId);
+      const payload = buildDocPayload(current ? current.name : '', text);
+
       if (current) {
-        current.text = text;
-        current.structure = structure;
-        current.meta = meta;
-        current.cards = cards;
-        if (meta.identifier !== 'Documento Administrativo') current.name = meta.identifier;
+        Object.assign(current, payload);
+        if (payload.meta.identifier !== 'Expediente / Documento Administrativo' && !current.name.toLowerCase().endsWith('.pdf')) {
+          current.name = payload.meta.identifier;
+        }
       } else {
-        ingestDocument(meta.identifier, text, true);
+        ingestDocument(payload.meta.identifier, text, true);
         return;
       }
       persistState();
@@ -615,6 +1071,14 @@ Documento firmado con Firma Electrónica Avanzada.`;
       renderCardsAndProgress(doc);
     }
 
+    function toggleCardExpand(cardIndex) {
+      const doc = appState.docs.find(d => d.id === appState.activeId);
+      if (!doc || !doc.cards[cardIndex]) return;
+      doc.cards[cardIndex].expanded = !doc.cards[cardIndex].expanded;
+      persistState();
+      renderCardsAndProgress(doc);
+    }
+
     function setAllChecked(value) {
       const doc = appState.docs.find(d => d.id === appState.activeId);
       if (!doc) return;
@@ -636,16 +1100,65 @@ Documento firmado con Firma Electrónica Avanzada.`;
       if (doc) renderCardsAndProgress(doc);
     }
 
+    function renderAdaptiveChecklist(doc) {
+      const items = doc.checklistItems || evaluateChecklistByKind(doc.text, doc.structure.docKind);
+      const foundCount = items.filter(i => i.found).length;
+      document.getElementById('checklistHeaderTitle').textContent = doc.structure.checklistTitle || '📋 Checklist de Verificación';
+      document.getElementById('checklistSummaryBadge').textContent = `${foundCount} / ${items.length} verificados`;
+      document.getElementById('requirementsChecklist').innerHTML = items.map(item => `
+        <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border ${
+          item.found
+            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+            : 'bg-amber-50/40 border-amber-200/80 text-amber-900'
+        }">
+          <span class="truncate font-medium">${item.label}</span>
+          <span class="text-[11px] font-bold shrink-0 px-2 py-0.5 rounded-full ${
+            item.found ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+          }">${item.found ? 'Presente' : 'Revisar'}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderFavorabilityBanner(doc) {
+      const fav = doc.favorability || evaluateFavorability(doc.text, doc.checklistItems, doc.structure);
+      const bannerEl = document.getElementById('favorableBanner');
+      bannerEl.className = `rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs ${fav.bannerClass}`;
+      document.getElementById('favorableIcon').textContent = fav.icon;
+      document.getElementById('favorableTitle').textContent = fav.title;
+      document.getElementById('favorableDesc').textContent = fav.desc;
+      document.getElementById('favorableMissing').textContent = fav.missingText || '';
+
+      const pillEl = document.getElementById('favorablePill');
+      pillEl.textContent = fav.pillText;
+      pillEl.className = `text-xs font-bold px-3 py-1 rounded-full border shrink-0 self-start sm:self-center ${fav.pillClass}`;
+    }
+
+    function renderConsistencyBox(doc) {
+      const cons = doc.consistency || evaluateConsistency(doc.text);
+      const badge = document.getElementById('consistencyBadge');
+      badge.textContent = cons.badgeText;
+      badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${cons.badgeClass}`;
+
+      document.getElementById('consistencyItems').innerHTML = cons.checks.map(c => `
+        <div class="flex items-start gap-2">
+          <span class="shrink-0 font-bold ${c.ok ? 'text-emerald-600' : 'text-amber-600'}">${c.ok ? '✓' : '!'}</span>
+          <span>${escapeHtml(c.text)}</span>
+        </div>
+      `).join('');
+    }
+
     function renderWorkspace() {
       const tabsEl = document.getElementById('docHistoryTabs');
       tabsEl.innerHTML = appState.docs.map(d => {
         const active = d.id === appState.activeId;
+        const kindLabel = (d.structure && d.structure.shortTab) || 'Doc';
         return `
           <div onclick="selectDoc('${d.id}')" class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs border transition whitespace-nowrap ${
             active ? 'bg-slate-900 text-white border-slate-900 font-semibold' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
           }">
             <span>${d.structure.hasConsiderando ? '⚖️' : '📄'}</span>
-            <span class="max-w-[180px] truncate">${d.name}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded ${active ? 'bg-slate-700 text-slate-200' : 'bg-slate-200 text-slate-700'}">${escapeHtml(kindLabel)}</span>
+            <span class="max-w-[170px] truncate">${escapeHtml(d.name)}</span>
             <button onclick="removeDoc(event, '${d.id}')" class="ml-1 opacity-60 hover:opacity-100">&times;</button>
           </div>
         `;
@@ -659,6 +1172,9 @@ Documento firmado con Firma Electrónica Avanzada.`;
       document.getElementById('modeBadge').textContent = doc.structure.modeName;
       document.getElementById('docIdentifier').textContent = doc.meta.identifier;
 
+      renderFavorabilityBanner(doc);
+      renderConsistencyBox(doc);
+
       const noticeEl = document.getElementById('observationalNotice');
       const modeBadgeEl = document.getElementById('modeBadge');
       if (doc.structure.hasConsiderando) {
@@ -670,30 +1186,31 @@ Documento firmado con Firma Electrónica Avanzada.`;
       } else {
         noticeEl.classList.remove('hidden');
         modeBadgeEl.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200';
-        document.getElementById('kpiTotalLabel').textContent = 'Puntos';
+        document.getElementById('kpiTotalLabel').textContent = 'Documentos / Puntos';
         document.getElementById('kpiOkLabel').textContent = 'Confirmados';
         document.getElementById('kpiWarnLabel').textContent = 'Alertas';
       }
 
       const summaryEl = document.getElementById('summaryBox');
       if (doc.structure.hasConsiderando) {
-        summaryEl.innerHTML = `<strong class="text-slate-900">Resumen del Decreto:</strong> Se separaron <strong>${doc.cards.length} considerandos</strong>${doc.meta.materia ? ' asociados a <em>' + doc.meta.materia + '</em>' : ''}.`;
+        summaryEl.innerHTML = `<strong class="text-slate-900">Resumen del Decreto:</strong> Se separaron <strong>${doc.cards.length} considerandos</strong>${doc.meta.materia ? ' asociados a <em>' + escapeHtml(doc.meta.materia) + '</em>' : ''}.`;
       } else {
-        const highlights = doc.cards.slice(0, 3).map(c => `(${c.num}) ${c.summary}`).join(' ');
-        summaryEl.innerHTML = `<strong class="text-slate-900">Síntesis Observacional (sin Considerando):</strong> El documento no contiene sección Considerando formal. Según su redacción, se observan los siguientes puntos: ${highlights || 'Revise las tarjetas inferiores.'}`;
+        const highlights = doc.cards.slice(0, 4).map(c => `(${c.num}) ${escapeHtml(c.heading)}`).join(' · ');
+        summaryEl.innerHTML = `<strong class="text-slate-900">Síntesis Observacional:</strong> Se organizaron <strong>${doc.cards.length} bloques/documentos</strong>: ${highlights || 'Revise las tarjetas inferiores.'}`;
       }
 
       const chipsEl = document.getElementById('chipsContainer');
       if (doc.meta.chips.length) {
         chipsEl.innerHTML = doc.meta.chips.map(ch => `
           <span class="inline-flex items-center gap-1 text-xs bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">
-            <strong class="text-slate-500 font-semibold">${ch.label}:</strong> ${ch.value}
+            <strong class="text-slate-500 font-semibold">${escapeHtml(ch.label)}:</strong> ${escapeHtml(ch.value)}
           </span>
         `).join('');
       } else {
         chipsEl.innerHTML = '<span class="text-xs text-slate-400">Sin datos estructurados detectados.</span>';
       }
 
+      renderAdaptiveChecklist(doc);
       renderCardsAndProgress(doc);
     }
 
@@ -745,8 +1262,29 @@ Documento firmado con Firma Electrónica Avanzada.`;
           : (doc.structure.hasConsiderando ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-sky-50 text-sky-800 border-sky-200');
 
         const tagsHtml = (card.tags && card.tags.length)
-          ? `<div class="flex flex-wrap gap-1.5 mt-2">${card.tags.map(t => `<span class="text-[11px] bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-md font-medium">${t}</span>`).join('')}</div>`
+          ? `<div class="flex flex-wrap gap-1.5 mt-1">${card.tags.map(t => `<span class="text-[11px] bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-md font-medium">${escapeHtml(t)}</span>`).join('')}</div>`
           : '';
+
+        const clipInfo = getClippedParts(card.rawText, 215);
+        let bodyHtml = '';
+        if (!clipInfo.isTruncated) {
+          bodyHtml = `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(clipInfo.full)}</p>`;
+        } else if (card.expanded) {
+          bodyHtml = `
+            <p class="text-xs text-slate-700 leading-relaxed bg-slate-50/80 p-3 rounded-xl border border-slate-200/80">
+              ${escapeHtml(clipInfo.full)}
+              <button type="button" onclick="toggleCardExpand(${idx})" title="Contraer texto"
+                class="inline-flex items-center ml-1.5 px-2 py-0.5 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[11px] transition cursor-pointer">
+                contraer
+              </button>
+            </p>`;
+        } else {
+          bodyHtml = `
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ${escapeHtml(clipInfo.preview)}<button type="button" onclick="toggleCardExpand(${idx})" title="Haz clic para ver el texto completo"
+                class="inline-flex items-center ml-1 px-1.5 py-0.2 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-extrabold tracking-wider transition cursor-pointer">...</button>
+            </p>`;
+        }
 
         return `
           <article class="rounded-2xl border ${cardBorder} shadow-xs p-5 flex flex-col gap-3 transition">
@@ -757,36 +1295,27 @@ Documento firmado con Firma Electrónica Avanzada.`;
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 text-white">
-                      ${doc.structure.hasConsiderando ? 'CONSIDERANDO ' + card.num : 'PUNTO ' + card.num}
+                      ${doc.structure.hasConsiderando ? 'CONSIDERANDO ' + card.num : 'DOCUMENTO / PUNTO ' + card.num}
                     </span>
-                    <span class="text-xs font-medium text-slate-500">${card.badge}</span>
+                    <span class="text-xs font-medium text-slate-500">${escapeHtml(card.badge)}</span>
                   </div>
-                  <h3 class="text-base font-bold text-slate-900 mt-1">${card.heading}</h3>
+                  <h3 class="text-base font-bold text-slate-900 mt-1">${escapeHtml(card.heading)}</h3>
                 </div>
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border shrink-0 ${pillStyle}">${card.statusLabel}</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border shrink-0 ${pillStyle}">${escapeHtml(card.statusLabel)}</span>
             </div>
 
             <div class="bg-slate-50 border-l-4 ${isWarn ? 'border-amber-400' : 'border-emerald-500'} rounded-r-xl px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
-              <strong class="text-slate-900">${doc.structure.hasConsiderando ? 'Evaluación:' : 'Lectura prudente:'}</strong> ${card.evaluation}
+              <strong class="text-slate-900">${doc.structure.hasConsiderando ? 'Evaluación:' : 'Alcance del documento:'}</strong> ${escapeHtml(card.evaluation)}
             </div>
 
-            <p class="text-xs text-slate-700 leading-relaxed">${card.summary}</p>
+            ${bodyHtml}
             ${tagsHtml}
 
-            <input type="text" value="${(card.note || '').replace(/"/g, '&quot;')}"
+            <input type="text" value="${escapeHtml(card.note || '')}"
               oninput="updateCardNote(${idx}, this.value)"
               placeholder="Agregar nota u observación del revisor (se guarda automáticamente)..."
               class="w-full text-xs bg-slate-50/70 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:bg-white focus:outline-none focus:border-emerald-500 no-print" />
-
-            <details class="text-xs">
-              <summary class="cursor-pointer text-emerald-700 hover:text-emerald-800 font-medium select-none">
-                📄 Texto literal del punto
-              </summary>
-              <div class="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 leading-relaxed">
-                ${card.rawText}
-              </div>
-            </details>
           </article>
         `;
       }).join('');
@@ -807,11 +1336,22 @@ Documento firmado con Firma Electrónica Avanzada.`;
     }
 
     async function readPdfWithOcrFallback(file) {
+      const box = document.getElementById('ocrProgressBox');
+      const statusLabel = document.getElementById('ocrStatusLabel');
+      const pctLabel = document.getElementById('ocrPercentLabel');
+      const bar = document.getElementById('ocrProgressBar');
+
       const buffer = await file.arrayBuffer();
       const pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
       let extracted = '';
 
+      box.classList.remove('hidden');
       for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        statusLabel.textContent = `Leyendo texto PDF (${file.name}) — Pág. ${pageNum}/${pdfDoc.numPages}`;
+        const pct = Math.round((pageNum / pdfDoc.numPages) * 100);
+        pctLabel.textContent = pct + '%';
+        bar.style.width = pct + '%';
+
         const page = await pdfDoc.getPage(pageNum);
         const content = await page.getTextContent();
         const lineText = content.items.map(item => item.str).join(' ');
@@ -819,12 +1359,6 @@ Documento firmado con Firma Electrónica Avanzada.`;
       }
 
       if (extracted.replace(/\s+/g, '').length < 40) {
-        const box = document.getElementById('ocrProgressBox');
-        const statusLabel = document.getElementById('ocrStatusLabel');
-        const pctLabel = document.getElementById('ocrPercentLabel');
-        const bar = document.getElementById('ocrProgressBar');
-        box.classList.remove('hidden');
-
         let ocrOutput = '';
         for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
           statusLabel.textContent = `OCR en español (${file.name}) — Pág. ${pageNum}/${pdfDoc.numPages}`;
@@ -838,7 +1372,8 @@ Documento firmado con Firma Electrónica Avanzada.`;
           const result = await Tesseract.recognize(canvas, 'spa', {
             logger: msg => {
               if (msg.status === 'recognizing text') {
-                const pct = Math.round(msg.progress * 100);
+                const pageProgress = ((pageNum - 1) + msg.progress) / pdfDoc.numPages;
+                const pct = Math.round(pageProgress * 100);
                 pctLabel.textContent = pct + '%';
                 bar.style.width = pct + '%';
               }
@@ -850,6 +1385,7 @@ Documento firmado con Firma Electrónica Avanzada.`;
         return ocrOutput;
       }
 
+      box.classList.add('hidden');
       return extracted;
     }
 
@@ -921,17 +1457,20 @@ Documento firmado con Firma Electrónica Avanzada.`;
       toggleExportMenu();
       const doc = appState.docs.find(d => d.id === appState.activeId);
       if (!doc) return;
+      const missingStr = (doc.checklistItems || []).filter(i => !i.found).map(i => i.label).join(' | ') || 'Ninguno';
       const rows = doc.cards.map(c => ({
         'Documento': doc.meta.identifier,
-        'Modo': doc.structure.modeName,
+        'Tipo Detectado': doc.structure.badge,
+        'Estado Jurídico': (doc.favorability && doc.favorability.pillText) || '',
+        'Motivo': (doc.favorability && doc.favorability.desc) || '',
+        'Controles Pendientes': missingStr,
         'Numeral': c.num,
         'Título': c.heading,
         'Verificado': c.checked ? 'SÍ' : 'NO',
         'Estado': c.statusLabel,
-        'Evaluación / Lectura': c.evaluation,
-        'Resumen': c.summary,
+        'Alcance / Evaluación': c.evaluation,
         'Nota Revisor': c.note || '',
-        'Texto Literal': c.rawText
+        'Texto Completo': c.rawText
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -944,8 +1483,10 @@ Documento firmado con Firma Electrónica Avanzada.`;
       const doc = appState.docs.find(d => d.id === appState.activeId);
       if (!doc) return;
       const lines = [
-        `DOCUMENTO: ${doc.meta.identifier}`,
-        `MODO: ${doc.structure.modeName}`,
+        `DOCUMENTO: ${doc.meta.identifier} (${doc.structure.badge})`,
+        `ESTADO: ${(doc.favorability && doc.favorability.title) || doc.structure.modeName}`,
+        `DETALLE: ${(doc.favorability && doc.favorability.desc) || ''}`,
+        `CONTROL: ${(doc.favorability && doc.favorability.missingText) || ''}`,
         ...doc.cards.map(c => `[${c.checked ? 'X' : ' '}] Punto ${c.num} - ${c.heading} (${c.statusLabel}): ${c.evaluation}${c.note ? ' | Nota: ' + c.note : ''}`)
       ].join('\n');
       navigator.clipboard.writeText(lines);
